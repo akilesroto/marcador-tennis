@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <title>Marcador Tennis - Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { background: transparent; overflow: hidden; padding: 20px; }
+    
+    .scoreboard {
+      display: inline-flex;
+      flex-direction: column;
+      background: rgba(15, 23, 42, 0.92);
+      border-left: 5px solid #eab308;
+      border-radius: 6px;
+      color: white;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      min-width: 340px;
+      overflow: hidden;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      height: 42px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .row:last-child { border-bottom: none; }
+    
+    .serve-indicator {
+      width: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .ball {
+      width: 10px;
+      height: 10px;
+      background: #a3e635;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #a3e635;
+      display: none;
+    }
+    .serving .ball { display: block; }
+
+    .name {
+      flex: 1;
+      font-weight: 700;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-right: 15px;
+      white-space: nowrap;
+    }
+    .sets {
+      display: flex;
+      background: rgba(255,255,255,0.08);
+      height: 100%;
+    }
+    .set-box {
+      width: 34px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 600;
+      font-size: 16px;
+      border-left: 1px solid rgba(255,255,255,0.1);
+      color: #cbd5e1;
+    }
+    .set-box.current {
+      background: rgba(255,255,255,0.15);
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .points {
+      width: 48px;
+      height: 100%;
+      background: #eab308;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 900;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scoreboard" id="board">
+    <!-- Jugador 1 -->
+    <div class="row" id="row1">
+      <div class="serve-indicator"><div class="ball"></div></div>
+      <div class="name" id="name1">JUGADOR 1</div>
+      <div class="sets" id="sets1"></div>
+      <div class="points" id="pts1">0</div>
+    </div>
+    <!-- Jugador 2 -->
+    <div class="row" id="row2">
+      <div class="serve-indicator"><div class="ball"></div></div>
+      <div class="name" id="name2">JUGADOR 2</div>
+      <div class="sets" id="sets2"></div>
+      <div class="points" id="pts2">0</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // ENGANXA AQUÍ LA TEVA CONFIGURACIÓ DE FIREBASE
+    const firebaseConfig = {
+      apiKey: "AIzaSyBKfj7QQEjnRPj6ZdIP9yS0MUPQE2CjG1o",
+      databaseURL: "https://marcador-tennis-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "marcador-tennis"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const matchRef = ref(db, 'partit_actiu');
+
+    onValue(matchRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+
+      document.getElementById('board').style.display = data.visible === false ? 'none' : 'inline-flex';
+      document.getElementById('name1').textContent = data.p1Name || 'JUGADOR 1';
+      document.getElementById('name2').textContent = data.p2Name || 'JUGADOR 2';
+      document.getElementById('pts1').textContent = data.p1Pts ?? '0';
+      document.getElementById('pts2').textContent = data.p2Pts ?? '0';
+
+      // Servei
+      document.getElementById('row1').classList.toggle('serving', data.server === 1);
+      document.getElementById('row2').classList.toggle('serving', data.server === 2);
+
+      // Renderitzar sets jugats + set actual
+      const sets1El = document.getElementById('sets1');
+      const sets2El = document.getElementById('sets2');
+      sets1El.innerHTML = '';
+      sets2El.innerHTML = '';
+
+      const history = data.setsHistory || [];
+      history.forEach(s => {
+        sets1El.innerHTML += `<div class="set-box">${s.p1}</div>`;
+        sets2El.innerHTML += `<div class="set-box">${s.p2}</div>`;
+      });
+
+      // Set actual
+      sets1El.innerHTML += `<div class="set-box current">${data.p1Games || 0}</div>`;
+      sets2El.innerHTML += `<div class="set-box current">${data.p2Games || 0}</div>`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Control Marcador Tennis</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: white; margin: 0; padding: 16px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    input { width: 100%; padding: 10px; margin: 6px 0 12px; border-radius: 6px; border: none; font-size: 16px; box-sizing: border-box; }
+    .score-preview { display: flex; justify-content: space-around; text-align: center; font-size: 24px; font-weight: bold; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    button {
+      padding: 20px 10px; font-size: 18px; font-weight: bold; border: none; border-radius: 10px;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .btn-p1 { background: #3b82f6; color: white; }
+    .btn-p2 { background: #10b981; color: white; }
+    .btn-undo { background: #f59e0b; color: #0f172a; width: 100%; padding: 14px; margin-top: 12px; }
+    .btn-sec { background: #475569; color: white; padding: 12px; font-size: 14px; }
+    .btn-danger { background: #ef4444; color: white; padding: 12px; font-size: 14px; }
+    .badge { background: #eab308; color: #0f172a; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong>CONTROL EN DIRECTE</strong>
+      <span id="modeBadge" class="badge">NORMAL</span>
+    </div>
+    <div class="score-preview">
+      <div>
+        <div id="lblP1" style="font-size:14px; color:#94a3b8;">JUGADOR 1</div>
+        <div id="dispP1">0 (0)</div>
+      </div>
+      <div>
+        <div id="lblP2" style="font-size:14px; color:#94a3b8;">JUGADOR 2</div>
+        <div id="dispP2">0 (0)</div>
+      </div>
+    </div>
+
+    <div class="btn-grid">
+      <button class="btn-p1" onclick="addPoint(1)">+1 PUNT<br><span id="btnName1" style="font-size:13px;font-weight:normal">J1</span></button>
+      <button class="btn-p2" onclick="addPoint(2)">+1 PUNT<br><span id="btnName2" style="font-size:13px;font-weight:normal">J2</span></button>
+    </div>
+
+    <button class="btn-undo" onclick="undo()">↩ Desfer últim punt</button>
+  </div>
+
+  <div class="card">
+    <label>Nom Jugador 1:</label>
+    <input type="text" id="inName1" placeholder="Ex: C. ALCARAZ" onchange="updateNames()">
+    <label>Nom Jugador 2:</label>
+    <input type="text" id="inName2" placeholder="Ex: J. SINNER" onchange="updateNames()">
+
+    <div class="btn-grid">
+      <button class="btn-sec" onclick="toggleServe()">🎾 Canviar Servei</button>
+      <button class="btn-sec" onclick="toggleVisibility()">👁️ Amagar/Mostrar</button>
+      <button class="btn-sec" onclick="toggleTieBreak()">🔄 Forçar Tie-Break</button>
+      <button class="btn-danger" onclick="resetMatch()">🗑️ Nou Partit</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // ENGANXA AQUÍ LA MATEIXA CONFIGURACIÓ DE FIREBASE
+    const firebaseConfig = {
+      apiKey: "AIzaSyBKfj7QQEjnRPj6ZdIP9yS0MUPQE2CjG1o",
+      databaseURL: "https://marcador-tennis-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "marcador-tennis"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const matchRef = ref(db, 'partit_actiu');
+
+    let state = {
+      p1Name: "JUGADOR 1", p2Name: "JUGADOR 2",
+      p1Raw: 0, p2Raw: 0,
+      p1Pts: "0", p2Pts: "0",
+      p1Games: 0, p2Games: 0,
+      setsHistory: [],
+      isTieBreak: false,
+      server: 1,
+      visible: true
+    };
+    let undoStack = [];
+
+    onValue(matchRef, (snapshot) => {
+      if (snapshot.val()) {
+        state = { ...state, ...snapshot.val() };
+        if (!state.setsHistory) state.setsHistory = [];
+        renderUI();
+      } else {
+        saveState();
+      }
+    });
+
+    function saveState() {
+      set(matchRef, state);
+    }
+
+    function pushUndo() {
+      undoStack.push(JSON.parse(JSON.stringify(state)));
+      if (undoStack.length > 20) undoStack.shift();
+    }
+
+    window.undo = () => {
+      if (undoStack.length === 0) return;
+      state = undoStack.pop();
+      saveState();
+    };
+
+    window.updateNames = () => {
+      state.p1Name = document.getElementById('inName1').value.toUpperCase() || "JUGADOR 1";
+      state.p2Name = document.getElementById('inName2').value.toUpperCase() || "JUGADOR 2";
+      saveState();
+    };
+
+    window.toggleServe = () => {
+      pushUndo();
+      state.server = state.server === 1 ? 2 : 1;
+      saveState();
+    };
+
+    window.toggleVisibility = () => {
+      state.visible = !state.visible;
+      saveState();
+    };
+
+    window.toggleTieBreak = () => {
+      pushUndo();
+      state.isTieBreak = !state.isTieBreak;
+      state.p1Raw = 0; state.p2Raw = 0;
+      formatPoints();
+      saveState();
+    };
+
+    window.resetMatch = () => {
+      if (!confirm("Segur que vols reiniciar tot el marcador a 0?")) return;
+      pushUndo();
+      state.p1Raw = 0; state.p2Raw = 0;
+      state.p1Pts = "0"; state.p2Pts = "0";
+      state.p1Games = 0; state.p2Games = 0;
+      state.setsHistory = [];
+      state.isTieBreak = false;
+      saveState();
+    };
+
+    window.addPoint = (player) => {
+      pushUndo();
+      if (player === 1) state.p1Raw++; else state.p2Raw++;
+
+      if (state.isTieBreak) {
+        // Canvi de servei al tie-break (després del 1r punt i cada 2 punts)
+        const totalTbPts = state.p1Raw + state.p2Raw;
+        if (totalTbPts % 2 === 1) state.server = state.server === 1 ? 2 : 1;
+
+        if ((state.p1Raw >= 7 || state.p2Raw >= 7) && Math.abs(state.p1Raw - state.p2Raw) >= 2) {
+          winGame(state.p1Raw > state.p2Raw ? 1 : 2);
+          return;
+        }
+      } else {
+        // Joc normal
+        if (state.p1Raw >= 4 && state.p1Raw - state.p2Raw >= 2) { winGame(1); return; }
+        if (state.p2Raw >= 4 && state.p2Raw - state.p1Raw >= 2) { winGame(2); return; }
+      }
+
+      formatPoints();
+      saveState();
+    };
+
+    function winGame(winner) {
+      if (winner === 1) state.p1Games++; else state.p2Games++;
+      state.p1Raw = 0; state.p2Raw = 0;
+      state.p1Pts = "0"; state.p2Pts = "0";
+      state.server = state.server === 1 ? 2 : 1;
+
+      // Comprovar fi de Set
+      const g1 = state.p1Games, g2 = state.p2Games;
+      if (state.isTieBreak || ((g1 >= 6 || g2 >= 6) && Math.abs(g1 - g2) >= 2)) {
+        state.setsHistory.push({ p1: g1, p2: g2 });
+        state.p1Games = 0;
+        state.p2Games = 0;
+        state.isTieBreak = false;
+      } else if (g1 === 6 && g2 === 6) {
+        state.isTieBreak = true;
+      }
+      saveState();
+    }
+
+    function formatPoints() {
+      if (state.isTieBreak) {
+        state.p1Pts = String(state.p1Raw);
+        state.p2Pts = String(state.p2Raw);
+        return;
+      }
+      const map = ["0", "15", "30", "40"];
+      if (state.p1Raw < 3 || state.p2Raw < 3) {
+        state.p1Pts = map[Math.min(state.p1Raw, 3)];
+        state.p2Pts = map[Math.min(state.p2Raw, 3)];
+      } else if (state.p1Raw === state.p2Raw) {
+        state.p1Pts = "40"; state.p2Pts = "40";
+      } else if (state.p1Raw > state.p2Raw) {
+        state.p1Pts = "AD"; state.p2Pts = "40";
+      } else {
+        state.p1Pts = "40"; state.p2Pts = "AD";
+      }
+    }
+
+    function renderUI() {
+      document.getElementById('lblP1').textContent = (state.server === 1 ? "🎾 " : "") + state.p1Name;
+      document.getElementById('lblP2').textContent = (state.server === 2 ? "🎾 " : "") + state.p2Name;
+      document.getElementById('btnName1').textContent = state.p1Name;
+      document.getElementById('btnName2').textContent = state.p2Name;
+      document.getElementById('dispP1').textContent = `${state.p1Pts} (${state.p1Games})`;
+      document.getElementById('dispP2').textContent = `${state.p2Pts} (${state.p2Games})`;
+      document.getElementById('modeBadge').textContent = state.isTieBreak ? "TIE-BREAK" : "NORMAL";
+    }
+  </script>
+</body>
+</html>
