@@ -3,70 +3,177 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Control Marcador Tennis</title>
+  <title>Control Marcador Tennis Pro</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: white; margin: 0; padding: 16px; }
-    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    input { width: 100%; padding: 10px; margin: 6px 0 12px; border-radius: 6px; border: none; font-size: 16px; box-sizing: border-box; }
-    .score-preview { display: flex; justify-content: space-around; text-align: center; font-size: 24px; font-weight: bold; }
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    button {
-      padding: 20px 10px; font-size: 18px; font-weight: bold; border: none; border-radius: 10px;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 12px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    
+    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge { background: #eab308; color: #0f172a; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+    .badge.match-over { background: #ef4444; color: white; }
+
+    /* Marcador Horitzontal */
+    .scoreboard-grid { display: flex; flex-direction: column; gap: 8px; }
+    .player-row {
+      display: flex;
+      align-items: center;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 6px 8px;
+      border: 1px solid #334155;
+      min-height: 58px;
+    }
+    .serve-col { width: 22px; display: flex; justify-content: center; align-items: center; }
+    .serve-ball { width: 11px; height: 11px; background: #a3e635; border-radius: 50%; box-shadow: 0 0 6px #a3e635; display: none; }
+    .serving .serve-ball { display: block; }
+
+    .name-col { flex: 1; font-weight: 700; font-size: 15px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 6px; }
+    
+    .scores-col { display: flex; align-items: center; gap: 4px; margin-right: 8px; }
+    .box {
+      width: 28px; height: 38px; display: flex; justify-content: center; align-items: center;
+      border-radius: 5px; font-weight: 700; font-size: 15px;
+    }
+    .box-prev-set { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+    .box-curr-game { background: #334155; color: #ffffff; font-weight: 800; }
+    .box-pts { background: #eab308; color: #0f172a; width: 38px; font-weight: 900; font-size: 16px; }
+
+    .btn-add {
+      background: #2563eb; color: white; border: none; border-radius: 8px;
+      height: 44px; padding: 0 14px; font-size: 16px; font-weight: 800;
       cursor: pointer; touch-action: manipulation;
     }
-    .btn-p1 { background: #3b82f6; color: white; }
-    .btn-p2 { background: #10b981; color: white; }
-    .btn-undo { background: #f59e0b; color: #0f172a; width: 100%; padding: 14px; margin-top: 12px; }
-    .btn-sec { background: #475569; color: white; padding: 12px; font-size: 14px; }
-    .btn-danger { background: #ef4444; color: white; padding: 12px; font-size: 14px; }
-    .badge { background: #eab308; color: #0f172a; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+    .btn-add:active { background: #1d4ed8; transform: scale(0.97); }
+    .btn-add:disabled { background: #475569; opacity: 0.5; cursor: not-allowed; }
+    .btn-add.p2 { background: #059669; }
+    .btn-add.p2:active { background: #047857; }
+
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    button.sec {
+      padding: 12px; font-size: 14px; font-weight: 700; border: none; border-radius: 8px;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .btn-undo { background: #f59e0b; color: #0f172a; }
+    .btn-vis { background: #475569; color: white; }
+
+    /* Configuració */
+    h3 { margin: 0 0 12px 0; font-size: 15px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; margin-bottom: 10px; }
+    label { font-size: 12px; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      background: #0f172a; color: white; border: 1px solid #334155;
+      padding: 10px; border-radius: 6px; font-size: 14px; width: 100%;
+    }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 10px; background: #0f172a;
+      padding: 10px; border-radius: 6px; border: 1px solid #334155; margin-bottom: 12px;
+    }
+    .checkbox-row input { width: 20px; height: 20px; margin: 0; }
+    .btn-start {
+      width: 100%; background: #ef4444; color: white; padding: 14px;
+      font-size: 15px; font-weight: 800; border: none; border-radius: 8px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
+  <!-- PANELL DEL MARCADOR -->
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong>CONTROL EN DIRECTE</strong>
-      <span id="modeBadge" class="badge">NORMAL</span>
+    <div class="header-bar">
+      <strong style="font-size:14px;">MARCADOR EN DIRECTE</strong>
+      <span id="statusBadge" class="badge">JOC NORMAL</span>
     </div>
-    <div class="score-preview">
-      <div>
-        <div id="lblP1" style="font-size:14px; color:#94a3b8;">JUGADOR 1</div>
-        <div id="dispP1">0 (0)</div>
+
+    <div class="scoreboard-grid">
+      <!-- Fila Jugador 1 -->
+      <div class="player-row" id="row1">
+        <div class="serve-col"><div class="serve-ball"></div></div>
+        <div class="name-col" id="dispName1">JUGADOR 1</div>
+        <div class="scores-col" id="scores1"></div>
+        <button class="btn-add" id="btnAdd1" onclick="addPoint(1)">+1</button>
       </div>
-      <div>
-        <div id="lblP2" style="font-size:14px; color:#94a3b8;">JUGADOR 2</div>
-        <div id="dispP2">0 (0)</div>
+
+      <!-- Fila Jugador 2 -->
+      <div class="player-row" id="row2">
+        <div class="serve-col"><div class="serve-ball"></div></div>
+        <div class="name-col" id="dispName2">JUGADOR 2</div>
+        <div class="scores-col" id="scores2"></div>
+        <button class="btn-add p2" id="btnAdd2" onclick="addPoint(2)">+1</button>
       </div>
     </div>
 
-    <div class="btn-grid">
-      <button class="btn-p1" onclick="addPoint(1)">+1 PUNT<br><span id="btnName1" style="font-size:13px;font-weight:normal">J1</span></button>
-      <button class="btn-p2" onclick="addPoint(2)">+1 PUNT<br><span id="btnName2" style="font-size:13px;font-weight:normal">J2</span></button>
+    <div class="actions-row">
+      <button class="sec btn-undo" onclick="undo()">↩ Desfer punt</button>
+      <button class="sec btn-vis" id="btnVis" onclick="toggleVisibility()">👁️ Amagar pantalla</button>
     </div>
-
-    <button class="btn-undo" onclick="undo()">↩ Desfer últim punt</button>
   </div>
 
+  <!-- CONFIGURACIÓ DEL PARTIT -->
   <div class="card">
-    <label>Nom Jugador 1:</label>
-    <input type="text" id="inName1" placeholder="Ex: C. ALCARAZ" onchange="updateNames()">
-    <label>Nom Jugador 2:</label>
-    <input type="text" id="inName2" placeholder="Ex: J. SINNER" onchange="updateNames()">
-
-    <div class="btn-grid">
-      <button class="btn-sec" onclick="toggleServe()">🎾 Canviar Servei</button>
-      <button class="btn-sec" onclick="toggleVisibility()">👁️ Amagar/Mostrar</button>
-      <button class="btn-sec" onclick="toggleTieBreak()">🔄 Forçar Tie-Break</button>
-      <button class="btn-danger" onclick="resetMatch()">🗑️ Nou Partit</button>
+    <h3>Configuració del Partit</h3>
+    
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nom Jugador 1</label>
+        <input type="text" id="cfgName1" placeholder="JUGADOR 1" oninput="updateNamesLive()">
+      </div>
+      <div class="form-group">
+        <label>Nom Jugador 2</label>
+        <input type="text" id="cfgName2" placeholder="JUGADOR 2" oninput="updateNamesLive()">
+      </div>
     </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Qui comença sacant?</label>
+        <select id="cfgFirstServer">
+          <option value="1">Jugador 1</option>
+          <option value="2">Jugador 2</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Sets per partit (al millor de)</label>
+        <select id="cfgTotalSets">
+          <option value="1">1 Set (partit curt)</option>
+          <option value="3" selected>3 Sets (guanya qui fa 2)</option>
+          <option value="5">5 Sets (guanya qui fa 3)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Jocs per Set</label>
+        <select id="cfgGamesPerSet">
+          <option value="4">4 Jocs (tie-break al 4-4)</option>
+          <option value="6" selected>6 Jocs (tie-break al 6-6)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Set decisiu (3r o 5è set)</label>
+        <select id="cfgFinalSetType">
+          <option value="normal" selected>Set normal</option>
+          <option value="tb7">Tie-break a 7 punts</option>
+          <option value="tb10">Super Tie-break a 10 punts</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="cfgGoldenPoint">
+      <label for="cfgGoldenPoint" style="margin:0; color:white; font-size:14px;">Jugar amb <strong>Pilota d'Or</strong> (sense avantatge al 40-40)</label>
+    </div>
+
+    <button class="btn-start" onclick="startNewMatch()">🔄 Aplicar Configuració i Nou Partit</button>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    // ENGANXA AQUÍ LA MATEIXA CONFIGURACIÓ DE FIREBASE
+    // ENGANXA AQUÍ LA TEVA API KEY (la resta ja està posada)
     const firebaseConfig = {
       apiKey: "AIzaSyBKfj7QQEjnRPj6ZdIP9yS0MUPQE2CjG1o",
       databaseURL: "https://marcador-tennis-default-rtdb.europe-west1.firebasedatabase.app",
@@ -82,17 +189,29 @@
       p1Raw: 0, p2Raw: 0,
       p1Pts: "0", p2Pts: "0",
       p1Games: 0, p2Games: 0,
+      p1SetsWon: 0, p2SetsWon: 0,
       setsHistory: [],
       isTieBreak: false,
+      tbTarget: 7,
+      tbFirstServer: 1,
       server: 1,
-      visible: true
+      visible: true,
+      matchOver: false,
+      config: {
+        totalSets: 3,
+        gamesPerSet: 6,
+        finalSetType: "normal",
+        goldenPoint: false
+      }
     };
+
     let undoStack = [];
 
     onValue(matchRef, (snapshot) => {
       if (snapshot.val()) {
         state = { ...state, ...snapshot.val() };
         if (!state.setsHistory) state.setsHistory = [];
+        if (!state.config) state.config = { totalSets: 3, gamesPerSet: 6, finalSetType: "normal", goldenPoint: false };
         renderUI();
       } else {
         saveState();
@@ -105,7 +224,7 @@
 
     function pushUndo() {
       undoStack.push(JSON.parse(JSON.stringify(state)));
-      if (undoStack.length > 20) undoStack.shift();
+      if (undoStack.length > 30) undoStack.shift();
     }
 
     window.undo = () => {
@@ -114,15 +233,11 @@
       saveState();
     };
 
-    window.updateNames = () => {
-      state.p1Name = document.getElementById('inName1').value.toUpperCase() || "JUGADOR 1";
-      state.p2Name = document.getElementById('inName2').value.toUpperCase() || "JUGADOR 2";
-      saveState();
-    };
-
-    window.toggleServe = () => {
-      pushUndo();
-      state.server = state.server === 1 ? 2 : 1;
+    window.updateNamesLive = () => {
+      const n1 = document.getElementById('cfgName1').value.trim().toUpperCase();
+      const n2 = document.getElementById('cfgName2').value.trim().toUpperCase();
+      state.p1Name = n1 || "JUGADOR 1";
+      state.p2Name = n2 || "JUGADOR 2";
       saveState();
     };
 
@@ -131,42 +246,73 @@
       saveState();
     };
 
-    window.toggleTieBreak = () => {
+    window.startNewMatch = () => {
+      if (!confirm("Això reiniciarà el marcador a 0 amb la nova configuració. Continuar?")) return;
       pushUndo();
-      state.isTieBreak = !state.isTieBreak;
-      state.p1Raw = 0; state.p2Raw = 0;
-      formatPoints();
-      saveState();
-    };
 
-    window.resetMatch = () => {
-      if (!confirm("Segur que vols reiniciar tot el marcador a 0?")) return;
-      pushUndo();
-      state.p1Raw = 0; state.p2Raw = 0;
-      state.p1Pts = "0"; state.p2Pts = "0";
-      state.p1Games = 0; state.p2Games = 0;
-      state.setsHistory = [];
-      state.isTieBreak = false;
+      const n1 = document.getElementById('cfgName1').value.trim().toUpperCase();
+      const n2 = document.getElementById('cfgName2').value.trim().toUpperCase();
+      const firstServer = parseInt(document.getElementById('cfgFirstServer').value);
+      const totalSets = parseInt(document.getElementById('cfgTotalSets').value);
+      const gamesPerSet = parseInt(document.getElementById('cfgGamesPerSet').value);
+      const finalSetType = document.getElementById('cfgFinalSetType').value;
+      const goldenPoint = document.getElementById('cfgGoldenPoint').checked;
+
+      state = {
+        p1Name: n1 || "JUGADOR 1",
+        p2Name: n2 || "JUGADOR 2",
+        p1Raw: 0, p2Raw: 0,
+        p1Pts: "0", p2Pts: "0",
+        p1Games: 0, p2Games: 0,
+        p1SetsWon: 0, p2SetsWon: 0,
+        setsHistory: [],
+        isTieBreak: false,
+        tbTarget: 7,
+        tbFirstServer: firstServer,
+        server: firstServer,
+        visible: true,
+        matchOver: false,
+        config: { totalSets, gamesPerSet, finalSetType, goldenPoint }
+      };
+
+      // Si és un partit a 1 set i es tria directe tie-break a 7 o 10
+      if (totalSets === 1 && finalSetType !== "normal") {
+        state.isTieBreak = true;
+        state.tbTarget = finalSetType === "tb10" ? 10 : 7;
+      }
+
       saveState();
     };
 
     window.addPoint = (player) => {
+      if (state.matchOver) return;
       pushUndo();
+
       if (player === 1) state.p1Raw++; else state.p2Raw++;
 
       if (state.isTieBreak) {
-        // Canvi de servei al tie-break (després del 1r punt i cada 2 punts)
-        const totalTbPts = state.p1Raw + state.p2Raw;
-        if (totalTbPts % 2 === 1) state.server = state.server === 1 ? 2 : 1;
+        // Regla oficial de servei al tie-break: canvia després del 1r punt i després cada 2 punts
+        const totalPts = state.p1Raw + state.p2Raw;
+        if (totalPts % 2 === 1) {
+          state.server = state.server === 1 ? 2 : 1;
+        }
 
-        if ((state.p1Raw >= 7 || state.p2Raw >= 7) && Math.abs(state.p1Raw - state.p2Raw) >= 2) {
-          winGame(state.p1Raw > state.p2Raw ? 1 : 2);
+        const target = state.tbTarget || 7;
+        if ((state.p1Raw >= target || state.p2Raw >= target) && Math.abs(state.p1Raw - state.p2Raw) >= 2) {
+          winSet(state.p1Raw > state.p2Raw ? 1 : 2, state.p1Games + (player === 1 ? 1 : 0), state.p2Games + (player === 2 ? 1 : 0));
           return;
         }
       } else {
-        // Joc normal
-        if (state.p1Raw >= 4 && state.p1Raw - state.p2Raw >= 2) { winGame(1); return; }
-        if (state.p2Raw >= 4 && state.p2Raw - state.p1Raw >= 2) { winGame(2); return; }
+        // Joc normal (amb o sense Pilota d'Or)
+        if (state.config.goldenPoint && state.p1Raw >= 3 && state.p2Raw >= 3 && state.p1Raw !== state.p2Raw) {
+          // Al 40-40 (3-3), el següent punt (4-3 o 3-4) guanya el joc directe
+          winGame(state.p1Raw > state.p2Raw ? 1 : 2);
+          return;
+        } else {
+          // Regla tradicional d'avantatge (diferència de 2 punts a partir de 4)
+          if (state.p1Raw >= 4 && state.p1Raw - state.p2Raw >= 2) { winGame(1); return; }
+          if (state.p2Raw >= 4 && state.p2Raw - state.p1Raw >= 2) { winGame(2); return; }
+        }
       }
 
       formatPoints();
@@ -177,18 +323,66 @@
       if (winner === 1) state.p1Games++; else state.p2Games++;
       state.p1Raw = 0; state.p2Raw = 0;
       state.p1Pts = "0"; state.p2Pts = "0";
+      
+      // Canvi de servei al final del joc
       state.server = state.server === 1 ? 2 : 1;
 
-      // Comprovar fi de Set
-      const g1 = state.p1Games, g2 = state.p2Games;
-      if (state.isTieBreak || ((g1 >= 6 || g2 >= 6) && Math.abs(g1 - g2) >= 2)) {
-        state.setsHistory.push({ p1: g1, p2: g2 });
-        state.p1Games = 0;
-        state.p2Games = 0;
-        state.isTieBreak = false;
-      } else if (g1 === 6 && g2 === 6) {
-        state.isTieBreak = true;
+      const g1 = state.p1Games;
+      const g2 = state.p2Games;
+      const targetGames = state.config.gamesPerSet || 6;
+
+      // Comprovar si s'ha guanyat el set
+      if ((g1 >= targetGames || g2 >= targetGames) && Math.abs(g1 - g2) >= 2) {
+        winSet(g1 > g2 ? 1 : 2, g1, g2);
+        return;
       }
+
+      // Comprovar si s'arriba a Tie-Break (ex. 6-6 o 4-4)
+      if (g1 === targetGames && g2 === targetGames) {
+        state.isTieBreak = true;
+        state.tbTarget = 7;
+        state.tbFirstServer = state.server; // Guardem qui comença sacant el tie-break
+      }
+
+      saveState();
+    }
+
+    function winSet(winner, finalG1, finalG2) {
+      // Si el set s'ha decidit per Super Tie-Break directe sense jocs previs, guardem els punts del super TB com a resultat del set
+      if (state.isTieBreak && finalG1 === 0 && finalG2 === 0) {
+        state.setsHistory.push({ p1: state.p1Raw, p2: state.p2Raw });
+      } else {
+        state.setsHistory.push({ p1: finalG1, p2: finalG2 });
+      }
+
+      if (winner === 1) state.p1SetsWon++; else state.p2SetsWon++;
+
+      // Si veníem d'un tie-break, el següent set el comença sacant el jugador contrari al que va iniciar el tie-break
+      if (state.isTieBreak) {
+        state.server = state.tbFirstServer === 1 ? 2 : 1;
+      }
+
+      state.p1Raw = 0; state.p2Raw = 0;
+      state.p1Pts = "0"; state.p2Pts = "0";
+      state.p1Games = 0; state.p2Games = 0;
+      state.isTieBreak = false;
+
+      // Comprovar si s'ha acabat el partit
+      const setsToWin = Math.ceil((state.config.totalSets || 3) / 2);
+      if (state.p1SetsWon >= setsToWin || state.p2SetsWon >= setsToWin) {
+        state.matchOver = true;
+        saveState();
+        return;
+      }
+
+      // Comprovar si el proper set és el set decisiu i té format especial (tb7 o tb10)
+      const isNextSetDecisive = (state.p1SetsWon === setsToWin - 1) && (state.p2SetsWon === setsToWin - 1);
+      if (isNextSetDecisive && state.config.finalSetType !== "normal") {
+        state.isTieBreak = true;
+        state.tbTarget = state.config.finalSetType === "tb10" ? 10 : 7;
+        state.tbFirstServer = state.server;
+      }
+
       saveState();
     }
 
@@ -212,13 +406,54 @@
     }
 
     function renderUI() {
-      document.getElementById('lblP1').textContent = (state.server === 1 ? "🎾 " : "") + state.p1Name;
-      document.getElementById('lblP2').textContent = (state.server === 2 ? "🎾 " : "") + state.p2Name;
-      document.getElementById('btnName1').textContent = state.p1Name;
-      document.getElementById('btnName2').textContent = state.p2Name;
-      document.getElementById('dispP1').textContent = `${state.p1Pts} (${state.p1Games})`;
-      document.getElementById('dispP2').textContent = `${state.p2Pts} (${state.p2Games})`;
-      document.getElementById('modeBadge').textContent = state.isTieBreak ? "TIE-BREAK" : "NORMAL";
+      document.getElementById('dispName1').textContent = state.p1Name;
+      document.getElementById('dispName2').textContent = state.p2Name;
+
+      // Indicador de servei
+      document.getElementById('row1').classList.toggle('serving', state.server === 1 && !state.matchOver);
+      document.getElementById('row2').classList.toggle('serving', state.server === 2 && !state.matchOver);
+
+      // Renderitzar columnes de puntuació horitzontals (Sets anteriors + Jocs actuals + Punts)
+      const s1El = document.getElementById('scores1');
+      const s2El = document.getElementById('scores2');
+      s1El.innerHTML = '';
+      s2El.innerHTML = '';
+
+      (state.setsHistory || []).forEach(s => {
+        s1El.innerHTML += `<div class="box box-prev-set">${s.p1}</div>`;
+        s2El.innerHTML += `<div class="box box-prev-set">${s.p2}</div>`;
+      });
+
+      if (!state.matchOver) {
+        // Si estem en un Super Tie-break directe com a 3r set (0 jocs), no cal mostrar la caixa de 0 jocs
+        const hideGamesBox = state.isTieBreak && state.p1Games === 0 && state.p2Games === 0;
+        if (!hideGamesBox) {
+          s1El.innerHTML += `<div class="box box-curr-game">${state.p1Games}</div>`;
+          s2El.innerHTML += `<div class="box box-curr-game">${state.p2Games}</div>`;
+        }
+        s1El.innerHTML += `<div class="box box-pts">${state.p1Pts}</div>`;
+        s2El.innerHTML += `<div class="box box-pts">${state.p2Pts}</div>`;
+      }
+
+      // Estat i botons
+      const badge = document.getElementById('statusBadge');
+      if (state.matchOver) {
+        badge.textContent = "PARTIT FINALITZAT";
+        badge.classList.add('match-over');
+      } else {
+        badge.classList.remove('match-over');
+        if (state.isTieBreak) {
+          badge.textContent = state.tbTarget === 10 ? "SUPER TIE-BREAK (10)" : "TIE-BREAK (7)";
+        } else if (state.config.goldenPoint && state.p1Raw === 3 && state.p2Raw === 3) {
+          badge.textContent = "🔥 PILOTA D'OR";
+        } else {
+          badge.textContent = state.config.goldenPoint ? "PILOTA D'OR ACTIVA" : "JOC NORMAL";
+        }
+      }
+
+      document.getElementById('btnAdd1').disabled = state.matchOver;
+      document.getElementById('btnAdd2').disabled = state.matchOver;
+      document.getElementById('btnVis').textContent = state.visible ? "👁️ Amagar pantalla" : "🙈 Mostrar pantalla";
     }
   </script>
 </body>
